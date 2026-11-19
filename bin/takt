@@ -1,0 +1,6 @@
+#!/bin/sh
+# Resolve symlinks so `takt` works when linked into PATH.
+SELF="$0"
+while [ -h "$SELF" ]; do SELF="$(readlink "$SELF")"; done
+DIR="$(cd "$(dirname "$SELF")/.." && pwd)"
+exec node --no-warnings "$DIR/src/cli/takt.ts" "$@"

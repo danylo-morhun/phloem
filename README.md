@@ -1,95 +1,131 @@
-# Phloem
+# phloem
 
-Local studio for short vertical videos (TikTok, Reels, Shorts) that cut on the beat.
+local app for short vertical videos (TikTok, Reels, Shorts) that cut on the beat. it makes the social videos
+for the [wellbotany](https://github.com/danylo-morhun/wellbotany) shop and is named after phloem,
+the plant tissue that carries what a plant makes to where it is needed.
 
-- **Templates are code.** Each video style is one small HTML/JS module. The owner changes texts, images, colours and scene lengths in the app; the motion stays exact.
-- **Beat grid from the track.** Import an audio file or a screen recording of a trending sound; Phloem finds tempo, beats, bars and drops. Scenes snap to beats.
-- **Frame-exact render.** Headless Chromium draws every frame, ffmpeg encodes H.264 1080×1920 at 30 fps. You get a silent file to upload (add the sound in the app), a preview with the track, and a cover.
-- **Claude in the loop.** A chat panel runs your local Claude Code in the data folder: it edits projects and templates, checks frames, answers comments pinned to a time.
-- **Brand checks.** Safe zone, text length, banned words, minimum number of brands, reused products, length.
+each video style is a template: a small HTML and JS module that draws a 1080×1920 frame for any moment in time.
+in the app you change texts, product photos, colours, the track and how many beats each scene lasts;
+the motion stays exact. headless Chromium draws every frame and ffmpeg encodes it, so the file matches
+the preview frame for frame. everything runs on one machine, with no accounts and no cloud.
 
-Everything runs on your machine. No accounts, no cloud.
+## how it works
 
-Named after phloem, the plant tissue that carries what a plant makes to where it is needed.
+1. import a track: an audio file or a screen recording of a trending sound. phloem finds the tempo, beats,
+   bars and drops.
+2. start a video from a template and pick the part of the track it uses. scene cuts sit on beats.
+   dragging the edge of a scene changes its length by whole beats.
+3. fill the slots and watch the preview with the sound. the brand checks update as you type.
+4. render. you get a silent file to upload (the sound is added in the TikTok or Instagram app,
+   so it stays licensed), a preview with the track, and a cover.
 
-## Requirements
+## screens
 
-- macOS or Linux, Node 24+, pnpm, ffmpeg
-- For the chat: [Claude Code](https://claude.com/claude-code), logged in
+| screen  | what it does                                                                                  |
+| :------ | :-------------------------------------------------------------------------------------------- |
+| gallery | every video and variant with its status: draft, review, approved, rejected, scheduled, published |
+| editor  | slots, live 9:16 preview with the safe zone, beat timeline, checks, comments, Claude, render  |
+| tracks  | waveform with beats and bars. shift the grid, halve or double the tempo, tap it, mark drops     |
+| assets  | the image library with name, brand, tags and source, and background removal                   |
 
-## Start
+## brand checks
 
-```sh
-pnpm install
-npx playwright install chromium
-pnpm build
-export PHLOEM_DATA=~/Phloem          # where projects, tracks and images live (default ~/Phloem)
-bin/phloem serve                   # http://localhost:4317
+| check       | warns when                                                                     |
+| :---------- | :----------------------------------------------------------------------------- |
+| safe zone   | text leaves the area that TikTok and Reels keep free of their buttons          |
+| text length | a slot is longer than the template allows                                      |
+| banned words | the text has a word from the config, for example a street address            |
+| brands      | the video shows fewer brands than the config asks for                          |
+| reuse       | a product photo was used in one of the last videos                             |
+| length      | the video is shorter or longer than the target                                 |
+
+## Claude Code
+
+the Claude tab runs the local Claude Code in the data folder with the owner's login, so no API key is needed.
+it can change a video, write or fix a template, look at frames it renders itself and answer comments
+pinned to a time in the video. it uses the `phloem` command for everything and reads
+[TEMPLATES.md](TEMPLATES.md) before touching a template. house rules go into `claude.extraPrompt` in the config.
+
+## commands
+
+| command                                      | what it does                                         |
+| :------------------------------------------- | :--------------------------------------------------- |
+| `phloem serve`                               | starts the app at `http://localhost:4317`            |
+| `phloem init`                                | creates the data folder with the example template    |
+| `phloem list`, `phloem show <slug>`          | videos                                               |
+| `phloem templates`, `phloem tracks`          | what is available                                    |
+| `phloem new <template> [title] [--track id]` | starts a video                                       |
+| `phloem set <slug> <path> <json>`            | changes one value, e.g. `slots.texts.hook '"Hi"'`    |
+| `phloem frame <slug> <t>`, `phloem sheet <slug>` | one frame, or every scene on one sheet, as PNG   |
+| `phloem lint <slug>`                         | the brand checks                                     |
+| `phloem render <slug>`                       | the final files                                      |
+| `phloem notes <slug>`, `phloem resolve <slug> <id> [reply]` | comments                              |
+| `phloem track-import <file> [--name]`        | adds a track and finds its beats                     |
+
+## data folder
+
+the folder comes from `PHLOEM_DATA`, then `dataDir` in `~/.config/phloem.json`, then `~/Phloem`.
+projects, tracks and image info are plain JSON, so they diff well in git. media should stay out of it.
+
 ```
-
-Put `bin/phloem` on your PATH (`ln -s "$PWD/bin/phloem" ~/.local/bin/phloem`) to use the CLI anywhere.
-
-Development: `pnpm dev` (server with reload + Vite on http://localhost:5317).
-
-## Data folder
-
-```
-phloem.config.json        settings (below)
+phloem.config.json
 templates/<id>/template.js
-projects/<slug>/project.json, renders/, claude.json
+projects/<slug>/project.json, renders/
 tracks/<id>/audio.m4a, track.json
-assets/**               images; optional <file>.json with name, brand, tags, source
+assets/**                  images, with an optional <file>.json: name, brand, tags, source
 ```
 
-Project, track and image info are plain JSON, so they diff well in git. Keep media out of git.
-
-## phloem.config.json
+## config
 
 ```jsonc
 {
-  "exportDir": "/path/to/folder",                 // also copy finished files here (optional)
-  "exportNames": { "silent": "{SLUG}-silent.mp4", "preview": "{SLUG}-preview-with-track.mp4", "cover": "{SLUG}-cover.png" },
+  "exportDir": "/path/to/folder",                  // also copy finished files here
+  "exportNames": { "silent": "{SLUG}-silent.mp4", "preview": "{SLUG}-preview.mp4", "cover": "{SLUG}-cover.png" },
   "lint": {
     "safeZone": { "top": 240, "bottom": 1540, "left": 60, "right": 940 },
-    "bannedWords": ["word you never want on screen"],
+    "bannedWords": [],
     "minBrands": 2,
     "duration": [6, 30],
     "reuseWindow": 10
   },
-  "cutoutCommand": "python3 cut.py {in} {out}",   // background removal for the image library (optional)
-  "calendar": {                                    // "Add to calendar" after render (optional)
+  "cutoutCommand": "python3 cut.py {in} {out}",    // background removal for the asset library
+  "calendar": {                                     // "add to calendar" after a render
     "file": "/path/to/calendar.json",
     "entriesKey": "entries",
     "entry": { "date": "{date}", "time": "{time}", "channels": "{channels}", "file": "{silent}", "caption": "{caption}" },
     "buildCommand": "make calendar"
   },
-  "claude": { "model": "", "extraPrompt": "House rules Claude should follow." }
+  "claude": { "model": "", "extraPrompt": "" }
 }
 ```
 
-## CLI
+## run
 
+requires Node 24, pnpm and ffmpeg. the Claude tab needs [Claude Code](https://claude.com/claude-code), logged in.
+
+```bash
+pnpm install
+npx playwright install chromium
+pnpm build
+ln -s "$PWD/bin/phloem" ~/.local/bin/phloem
+phloem init
+phloem serve
 ```
-phloem serve | init | list | show <slug> | templates | tracks
-phloem new <template> [title] [--track id --start s]
-phloem set <slug> <path> <json>        e.g. phloem set my-video slots.texts.hook '"Hello"'
-phloem frame <slug> <t> | sheet <slug> | lint <slug> | render <slug>
-phloem notes <slug> | resolve <slug> <noteId> [reply]
-phloem track-import <file> [--name]
-```
 
-## Writing templates
+`pnpm dev` runs the server with reload and Vite at `http://localhost:5317`. `pnpm test` runs the tests
+of the core, `pnpm typecheck` checks types.
 
-See [TEMPLATES.md](TEMPLATES.md).
+## code
 
-## Layout of the code
+| folder        | what is in it                                                                  |
+| :------------ | :----------------------------------------------------------------------------- |
+| `src/core`    | rules without I/O: beat detection, timeline, brand checks, project edits       |
+| `src/server`  | files, ffmpeg, the Chromium renderer, the Claude Code bridge, the HTTP API      |
+| `src/runtime` | the browser stage shared by the preview and the renderer                       |
+| `src/cli`     | the `phloem` command                                                           |
+| `ui`          | the React app                                                                  |
+| `examples`    | the example template                                                           |
 
-- `src/core` — pure rules: beat detection, timeline, brand checks, project edits. No I/O.
-- `src/server` — adapters: files, ffmpeg, Chromium renderer, Claude Code, HTTP API.
-- `src/runtime` — the browser stage shared by preview and renderer.
-- `src/cli` — the `phloem` command.
-- `ui` — React app.
-
-## License
+## license
 
 MIT

@@ -1,0 +1,36 @@
+{
+  "name": "takt",
+  "version": "0.1.0",
+  "description": "Local studio for beat-synced vertical videos: HTML templates, beat detection, frame-exact render, Claude in the loop.",
+  "type": "module",
+  "license": "MIT",
+  "private": true,
+  "bin": {
+    "takt": "bin/takt"
+  },
+  "engines": {
+    "node": ">=24"
+  },
+  "scripts": {
+    "dev": "node --watch src/cli/takt.ts serve --dev & vite --config ui/vite.config.ts",
+    "build": "vite build --config ui/vite.config.ts",
+    "start": "node src/cli/takt.ts serve",
+    "typecheck": "tsc --noEmit -p tsconfig.json && tsc --noEmit -p ui/tsconfig.json",
+    "test": "node --test test/*.test.ts"
+  },
+  "dependencies": {
+    "@hono/node-server": "^2.1.9",
+    "hono": "^4.13.19",
+    "playwright": "^1.65.1"
+  },
+  "devDependencies": {
+    "@types/node": "^26.6.6",
+    "@types/react": "^19.3.0",
+    "@types/react-dom": "^19.3.0",
+    "@vitejs/plugin-react": "^6.3.0",
+    "react": "^19.3.1",
+    "react-dom": "^19.3.1",
+    "typescript": "^7.0.2",
+    "vite": "^8.3.8"
+  }
+}

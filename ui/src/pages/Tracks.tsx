@@ -161,7 +161,7 @@ function draw(c: HTMLCanvasElement | null, track: Track | null, a: number, b: nu
   const g = c.getContext('2d')!;
   g.scale(dpr, dpr);
   const per = track.peaks.length / track.duration, span = b - a;
-  g.fillStyle = '#3a3e46';
+  g.fillStyle = '#333';
   for (let x = 0; x < w; x += 2) {
     const v = track.peaks[Math.floor((a + (x / w) * span) * per)] ?? 0;
     const bh = Math.max(1, v * (h - 10));

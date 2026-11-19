@@ -3,7 +3,7 @@ import type { Project, Track } from '../api.ts';
 import type { SceneLen } from '../../../src/core/types.ts';
 import type { Timeline as TL } from '../../../src/core/timeline.ts';
 
-const COLORS = ['#3a4a3e', '#4a3e36', '#3a4256', '#4d4630', '#46384f', '#30484b'];
+const COLORS = ['#13241a', '#2a1d14', '#141c33', '#2a2410', '#231530', '#0f2628'];
 
 export function Timeline({ project, track, tl, t, onSeek, onScenes }: {
   project: Project; track: Track | null; tl: TL; t: number; onSeek: (t: number) => void; onScenes: (s: SceneLen[]) => void;
@@ -79,7 +79,7 @@ function drawWave(c: HTMLCanvasElement | null, track: Track | null, start: numbe
   g.clearRect(0, 0, w, h);
   const D = tl.duration || 1;
   if (track) {
-    g.fillStyle = '#3a3e46';
+    g.fillStyle = '#333';
     const per = track.peaks.length / track.duration;
     for (let x = 0; x < w; x += 3) {
       const at = start + (x / w) * D, v = track.peaks[Math.floor(at * per)] ?? 0;

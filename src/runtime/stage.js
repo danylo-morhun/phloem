@@ -84,7 +84,9 @@ window.phloem = {
   measure() {
     const out = [];
     for (const el of root.querySelectorAll('[data-slot]')) {
-      const r = el.getBoundingClientRect();
+      const range = document.createRange();
+      range.selectNodeContents(el);
+      const r = range.getBoundingClientRect(); // the glyphs, not the (often full-width) box
       const cs = getComputedStyle(el);
       if (r.width < 1 || cs.visibility === 'hidden' || +cs.opacity < 0.05 || opacityChain(el) < 0.05) continue;
       out.push({ slot: el.dataset.slot, text: el.textContent.trim(), x: r.x, y: r.y, w: r.width, h: r.height, t: lastT });

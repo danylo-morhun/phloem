@@ -43,7 +43,7 @@ export function mount(root, ctx) {
     <div id="wipe" style="position:absolute;inset:0;background:#fff;clip-path:circle(0px at 540px 960px)"></div>
     <p id="hook" data-slot="hook" style="position:absolute;left:90px;right:90px;top:760px;margin:0;text-align:center;font-size:118px;font-weight:800;line-height:1.05;color:${c.ink}"></p>
     ${product(images.a, 'pa')}${product(images.b, 'pb')}
-    <p id="claim" data-slot="claim" style="position:absolute;left:90px;right:90px;top:420px;margin:0;text-align:center;font-size:104px;font-weight:800;line-height:1.08;color:${c.ink}">${esc(texts.claim)}</p>
+    <p id="claim" data-slot="claim" style="position:absolute;left:90px;right:90px;top:420px;margin:0;text-align:center;font-size:88px;font-weight:800;line-height:1.08;color:${c.ink}">${esc(texts.claim)}</p>
     <svg id="ul" width="700" height="60" style="position:absolute;left:190px;top:660px;overflow:visible"><path d="M10 40 C 200 10, 480 10, 690 34" fill="none" stroke="${c.ink}" stroke-width="12" stroke-linecap="round" pathLength="1" stroke-dasharray="1" stroke-dashoffset="1"/></svg>
     <p id="end" data-slot="end" style="position:absolute;left:90px;right:90px;top:1420px;margin:0;text-align:center;font-size:72px;font-weight:500;color:${c.ink}">${esc(texts.end)}</p>`;
   el = Object.fromEntries([...root.querySelectorAll('[id]')].map((n) => [n.id, n]));

@@ -1,4 +1,4 @@
-// Thin client for the local Takt server.
+// Thin client for the local Phloem server.
 import { useEffect, useRef } from 'react';
 import type { AssetMeta, LintItem, Measure, Project, TemplateMeta, Track } from '../../src/core/types.ts';
 

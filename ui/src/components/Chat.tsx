@@ -35,7 +35,7 @@ export function Chat({ scope, hint }: { scope: string; hint?: string }) {
       <div className="msgs" ref={box} aria-live="polite">
         {!turns.length && (
           <div className="muted" style={{ fontSize: 13, lineHeight: 1.5 }}>
-            Claude works in the Takt data folder with your Claude Code login. It can change this video, write or fix templates, check frames and answer your notes.
+            Claude works in the Phloem data folder with your Claude Code login. It can change this video, write or fix templates, check frames and answer your notes.
             {hint && <><br /><br />{hint}</>}
           </div>
         )}

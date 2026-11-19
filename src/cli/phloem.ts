@@ -1,4 +1,4 @@
-// takt — command line for the owner and for Claude. Prints JSON (or a file path) so it is easy to script.
+// phloem — command line for the owner and for Claude. Prints JSON (or a file path) so it is easy to script.
 import { serve } from '@hono/node-server';
 import net from 'node:net';
 import path from 'node:path';
@@ -11,14 +11,14 @@ import { newProject, setPath, slugify } from '../core/project.ts';
 import { lint } from '../core/lint.ts';
 import { projectTimeline } from '../core/timeline.ts';
 
-const PORT = Number(process.env.TAKT_PORT || 4317);
+const PORT = Number(process.env.PHLOEM_PORT || 4317);
 const [cmd = 'help', ...args] = process.argv.slice(2);
 const flag = (name: string) => { const i = args.indexOf('--' + name); return i >= 0 ? args.splice(i, 2)[1] : undefined; };
 const out = (x: unknown) => console.log(typeof x === 'string' ? x : JSON.stringify(x, null, 2));
 
-/** URL of a running Takt server; starts one in this process if none answers. */
+/** URL of a running Phloem server; starts one in this process if none answers. */
 async function server(): Promise<string> {
-  const url = process.env.TAKT_URL || `http://localhost:${PORT}`;
+  const url = process.env.PHLOEM_URL || `http://localhost:${PORT}`;
   if (await fetch(url + '/api/state').then((r) => r.ok, () => false)) return url;
   const port = await freePort();
   serve({ fetch: createApp(port).fetch, port });
@@ -37,7 +37,7 @@ const commands: Record<string, () => Promise<unknown>> = {
     await store.init();
     const app = createApp(PORT);
     serve({ fetch: app.fetch, port: PORT });
-    console.log(`Takt on http://localhost:${PORT}  ·  data: ${dataDir()}`);
+    console.log(`Phloem on http://localhost:${PORT}  ·  data: ${dataDir()}`);
     return new Promise(() => {});
   },
   async init() { await store.init(); return { dataDir: dataDir() }; },
@@ -102,10 +102,10 @@ const commands: Record<string, () => Promise<unknown>> = {
     return { id: t.id, name: t.name, bpm: t.bpm, beats: t.beats.length, drops: t.drops };
   },
   async help() {
-    return `takt <command>
+    return `phloem <command>
 
   serve                         start the app (http://localhost:${PORT})
-  init                          create the data folder (TAKT_DATA, default ~/Takt)
+  init                          create the data folder (PHLOEM_DATA, default ~/Phloem)
   list | show <slug>            projects
   templates | tracks            what is available
   new <template> [title] [--track id --start s]
@@ -124,7 +124,7 @@ data: ${dataDir()}`;
 
 function need(i: number, name: string): string {
   const v = args[i];
-  if (v === undefined) throw new Error(`missing <${name}>. Run: takt help`);
+  if (v === undefined) throw new Error(`missing <${name}>. Run: phloem help`);
   return v;
 }
 

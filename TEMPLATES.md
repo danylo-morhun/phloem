@@ -1,4 +1,4 @@
-# Writing a Takt template
+# Writing a Phloem template
 
 A template is one ES module: `templates/<id>/template.js` in the data folder.
 It draws a 1080×1920 frame with plain HTML/CSS/SVG. The same code runs in the editor preview and in the renderer, so **every frame must be a pure function of time `t`**.
@@ -79,9 +79,9 @@ el.b.style.opacity = t < swap ? '0' : '1';
 ## Checking your work
 
 ```
-takt sheet <slug>        # all scenes at 25 % and 75 % → one PNG
-takt frame <slug> 3.2    # one frame
-takt lint <slug>         # safe zone, text length, banned words, brands, duration
+phloem sheet <slug>        # all scenes at 25 % and 75 % → one PNG
+phloem frame <slug> 3.2    # one frame
+phloem lint <slug>         # safe zone, text length, banned words, brands, duration
 ```
 
 The editor reloads the template when the file changes, so the owner sees edits live.

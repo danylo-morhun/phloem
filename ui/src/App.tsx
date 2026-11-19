@@ -41,7 +41,7 @@ export function App() {
   return (
     <div className="app">
       <header className="top">
-        <a className="brand" href="#/"><Icon name="logo" size={22} /> Takt</a>
+        <a className="brand" href="#/"><Icon name="logo" size={22} /> Phloem</a>
         <nav className="nav" aria-label="Sections">
           {nav.map(([href, label, on]) => <a key={href} href={href} className={on ? 'on' : ''}>{label}</a>)}
         </nav>
@@ -52,7 +52,7 @@ export function App() {
           </button>
         )}
       </header>
-      {error && <div className="empty error">Cannot reach the Takt server: {error}</div>}
+      {error && <div className="empty error">Cannot reach the Phloem server: {error}</div>}
       {state && (
         <div className="main">
           {page === 'p' && id ? <Editor key={id} slug={decodeURIComponent(id)} app={state} job={jobs[decodeURIComponent(id)]} />

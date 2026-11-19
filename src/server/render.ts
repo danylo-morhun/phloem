@@ -22,14 +22,14 @@ async function openStage(base: string, slug: string): Promise<{ page: Page; info
   const b = await getBrowser();
   const page = await b.newPage({ viewport: { width: 1080, height: 1920 }, deviceScaleFactor: 1 });
   await page.goto(`${base}/stage/?project=${encodeURIComponent(slug)}`);
-  const ok = await page.evaluate(() => (window as any).takt.ready);
+  const ok = await page.evaluate(() => (window as any).phloem.ready);
   if (!ok) throw new Error('Template failed: ' + (await page.textContent('#err')));
-  const info = await page.evaluate(() => (window as any).takt.info);
+  const info = await page.evaluate(() => (window as any).phloem.info);
   return { page, info };
 }
 
 async function shoot(page: Page, t: number, file: string) {
-  await page.evaluate((tt) => (window as any).takt.seek(tt), t);
+  await page.evaluate((tt) => (window as any).phloem.seek(tt), t);
   await page.locator('#stage').screenshot({ path: file, type: 'png', animations: 'disabled' });
 }
 
@@ -43,7 +43,7 @@ export async function renderFrame(base: string, slug: string, t: number, out: st
 /** Frames at the middle of each scene, tiled into one PNG. */
 export async function renderSheet(base: string, slug: string, out: string): Promise<string> {
   const { page, info } = await openStage(base, slug);
-  const tmp = await fs.mkdtemp(path.join(os.tmpdir(), 'takt-sheet-'));
+  const tmp = await fs.mkdtemp(path.join(os.tmpdir(), 'phloem-sheet-'));
   try {
     const scenes = (info as any).scenes as { start: number; end: number }[];
     const files: string[] = [];
@@ -65,7 +65,7 @@ export async function measure(base: string, slug: string): Promise<Measure[]> {
   const { page, info } = await openStage(base, slug);
   try {
     const times = sampleTimes((info as any).scenes);
-    return await page.evaluate((ts) => ts.flatMap((t) => { (window as any).takt.seek(t); return (window as any).takt.measure(); }), times);
+    return await page.evaluate((ts) => ts.flatMap((t) => { (window as any).phloem.seek(t); return (window as any).phloem.measure(); }), times);
   } finally { await page.close(); }
 }
 
@@ -78,7 +78,7 @@ export async function renderVideo(base: string, slug: string, onProgress: Progre
   const project: Project = await getProject(slug);
   const cfg = await loadConfig();
   const outDir = path.join(P.project(slug), 'renders');
-  const tmp = await fs.mkdtemp(path.join(os.tmpdir(), 'takt-frames-'));
+  const tmp = await fs.mkdtemp(path.join(os.tmpdir(), 'phloem-frames-'));
   await fs.mkdir(outDir, { recursive: true });
   try {
     const first = await openStage(base, slug);

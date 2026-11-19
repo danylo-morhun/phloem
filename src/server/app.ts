@@ -163,7 +163,7 @@ export function createApp(port: number) {
     const form = await c.req.parseBody();
     const file = form.file as File;
     if (!file || typeof file === 'string') throw new Error('no file');
-    const tmp = path.join(os.tmpdir(), 'takt-up-' + Date.now() + path.extname(file.name));
+    const tmp = path.join(os.tmpdir(), 'phloem-up-' + Date.now() + path.extname(file.name));
     await fs.writeFile(tmp, Buffer.from(await file.arrayBuffer()));
     try { return c.json(await importTrack(tmp, String(form.name || '') || file.name.replace(/\.[^.]+$/, ''))); }
     finally { await fs.rm(tmp, { force: true }); }
@@ -196,7 +196,7 @@ export function createApp(port: number) {
   app.post('/api/assets/cutout', async (c) => {
     const { path: rel } = await c.req.json<{ path: string }>();
     const cfg = await store.loadConfig();
-    if (!cfg.cutoutCommand) throw new Error('Set "cutoutCommand" in takt.config.json');
+    if (!cfg.cutoutCommand) throw new Error('Set "cutoutCommand" in phloem.config.json');
     const src = store.assetPath(rel);
     const outRel = rel.replace(/\.[^.]+$/, '') + '-cut.png';
     const cmd = cfg.cutoutCommand.replaceAll('{in}', JSON.stringify(src)).replaceAll('{out}', JSON.stringify(store.assetPath(outRel)));
@@ -261,7 +261,7 @@ async function lintProject(slug: string, measures?: Measure[]) {
 
 async function sendToCalendar(slug: string, body: { date: string; time: string; channels: string[]; caption: string }) {
   const cfg = await store.loadConfig();
-  if (!cfg.calendar) throw new Error('No "calendar" in takt.config.json');
+  if (!cfg.calendar) throw new Error('No "calendar" in phloem.config.json');
   const project = await store.getProject(slug);
   const names = cfg.exportNames;
   const files = [fileName(names.silent, slug), fileName(names.cover, slug)];
@@ -311,7 +311,7 @@ function watchData() {
   const pending = new Set<string>();
   let timer: NodeJS.Timeout | null = null;
   watch(dataDir(), { recursive: true }, (_e, f) => {
-    if (!f || /(^|\/)(renders|\.git)(\/|$)|\.tmp$|claude\.json$|\.takt-chat\.json$|\.DS_Store$/.test(f)) return;
+    if (!f || /(^|\/)(renders|\.git)(\/|$)|\.tmp$|claude\.json$|\.phloem-chat\.json$|\.DS_Store$/.test(f)) return;
     pending.add(f.split(path.sep).join('/'));
     timer ??= setTimeout(() => { broadcast({ type: 'change', paths: [...pending] }); pending.clear(); timer = null; }, 150);
   });

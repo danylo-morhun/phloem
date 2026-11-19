@@ -28,7 +28,7 @@ export function Editor({ slug, app, job }: { slug: string; app: AppState; job?: 
 
   const meta = app.templates.find((t) => t.id === project?.template) ?? null;
   const tl = useMemo(() => (project ? projectTimeline(project, track) : null), [project, track]);
-  const player = usePlayer(tl?.duration ?? 1, project?.track ? `/media/tracks/${project.track.id}` : null, project?.track?.start ?? 0, (t) => post({ type: 'takt:seek', t }));
+  const player = usePlayer(tl?.duration ?? 1, project?.track ? `/media/tracks/${project.track.id}` : null, project?.track?.start ?? 0, (t) => post({ type: 'phloem:seek', t }));
 
   const post = (m: unknown) => frame.current?.contentWindow?.postMessage(m, '*');
 
@@ -38,7 +38,7 @@ export function Editor({ slug, app, job }: { slug: string; app: AppState; job?: 
       const p = await api.project(slug);
       setProject(p);
       setTrack(p.track ? await api.track(p.track.id) : null);
-      if (ready.current) post({ type: 'takt:project', project: p });
+      if (ready.current) post({ type: 'phloem:project', project: p });
     } catch (e) { setError((e as Error).message); }
   }, [slug]);
   useEffect(() => { load(); }, [load]);
@@ -48,9 +48,9 @@ export function Editor({ slug, app, job }: { slug: string; app: AppState; job?: 
     const on = (ev: MessageEvent) => {
       if (ev.source !== frame.current?.contentWindow) return;
       const m = ev.data || {};
-      if (m.type === 'takt:ready') { ready.current = true; setStageError(m.ok ? '' : 'Template failed to load'); post({ type: 'takt:seek', t: player.t }); scheduleLint(); }
-      if (m.type === 'takt:error') setStageError(m.message);
-      if (m.type === 'takt:measured') runLint(m.measures);
+      if (m.type === 'phloem:ready') { ready.current = true; setStageError(m.ok ? '' : 'Template failed to load'); post({ type: 'phloem:seek', t: player.t }); scheduleLint(); }
+      if (m.type === 'phloem:error') setStageError(m.message);
+      if (m.type === 'phloem:measured') runLint(m.measures);
     };
     addEventListener('message', on);
     return () => removeEventListener('message', on);
@@ -60,14 +60,14 @@ export function Editor({ slug, app, job }: { slug: string; app: AppState; job?: 
   useServerEvents((e) => {
     if (e.type !== 'change' || !project) return;
     if (e.paths.some((p) => p === `projects/${slug}/project.json`) && !dirty.current) load();
-    if (e.paths.some((p) => p.startsWith(`templates/${project.template}/`))) { setStageError(''); post({ type: 'takt:project', project, opts: { reloadTemplate: true } }); scheduleLint(); }
-    if (project.track && e.paths.some((p) => p.startsWith(`tracks/${project.track!.id}/`))) api.track(project.track.id).then((t) => { setTrack(t); post({ type: 'takt:project', project, opts: { reloadTrack: true } }); });
+    if (e.paths.some((p) => p.startsWith(`templates/${project.template}/`))) { setStageError(''); post({ type: 'phloem:project', project, opts: { reloadTemplate: true } }); scheduleLint(); }
+    if (project.track && e.paths.some((p) => p.startsWith(`tracks/${project.track!.id}/`))) api.track(project.track.id).then((t) => { setTrack(t); post({ type: 'phloem:project', project, opts: { reloadTrack: true } }); });
   });
 
   // ---- edits
   function update(next: Project, opts: { reloadTrack?: boolean } = {}) {
     setProject(next);
-    post({ type: 'takt:project', project: next, opts });
+    post({ type: 'phloem:project', project: next, opts });
     dirty.current = true;
     clearTimeout(saveTimer.current);
     saveTimer.current = window.setTimeout(async () => {
@@ -89,7 +89,7 @@ export function Editor({ slug, app, job }: { slug: string; app: AppState; job?: 
     lintTimer.current = window.setTimeout(() => {
       if (!tl) return runLint(undefined);
       const times = tl.scenes.flatMap((s) => [0.5, 0.9].map((f) => s.start + (s.end - s.start) * f));
-      post({ type: 'takt:measure', id: Date.now(), times, restore: player.t });
+      post({ type: 'phloem:measure', id: Date.now(), times, restore: player.t });
     }, 1200);
   }
   function runLint(measures?: Measure[]) { api.lint(slug, measures).then(setLint, () => {}); }

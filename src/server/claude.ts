@@ -16,7 +16,7 @@ export interface ChatTurn { role: 'user' | 'claude'; text: string; tools: string
 interface ChatState { sessionId: string | null; turns: ChatTurn[] }
 
 const running = new Map<string, ChildProcess>();
-const chatFile = (scope: string) => scope === '_global' ? path.join(dataDir(), '.takt-chat.json') : path.join(P.project(scope), 'claude.json');
+const chatFile = (scope: string) => scope === '_global' ? path.join(dataDir(), '.phloem-chat.json') : path.join(P.project(scope), 'claude.json');
 
 export async function getChat(scope: string): Promise<ChatState> {
   const f = chatFile(scope);
@@ -33,11 +33,11 @@ export function stopChat(scope: string) {
 
 function systemPrompt(scope: string, port: number, extra?: string) {
   return [
-    'You are working inside Takt, a local studio for beat-synced vertical videos (1080x1920).',
-    `The working directory is the Takt data folder. Layout: projects/<slug>/project.json, templates/<id>/template.js, tracks/<id>/track.json, assets/** (images, with optional <file>.json info: name, brand, tags).`,
+    'You are working inside Phloem, a local studio for beat-synced vertical videos (1080x1920).',
+    `The working directory is the Phloem data folder. Layout: projects/<slug>/project.json, templates/<id>/template.js, tracks/<id>/track.json, assets/** (images, with optional <file>.json info: name, brand, tags).`,
     `Template contract and helpers: read ${path.join(REPO, 'TEMPLATES.md')} before writing or changing a template.`,
-    `CLI (on PATH as \`takt\`, the app server runs at http://localhost:${port}): takt list | show <slug> | new <template> <slug> | set <slug> <path> <json> | frame <slug> <t> | sheet <slug> | lint <slug> | notes <slug> | resolve <slug> <noteId> "<reply>" | render <slug> | templates | tracks.`,
-    'After changing a template or project, check your work with `takt frame` or `takt sheet` and read the PNG it prints.',
+    `CLI (on PATH as \`phloem\`, the app server runs at http://localhost:${port}): phloem list | show <slug> | new <template> <slug> | set <slug> <path> <json> | frame <slug> <t> | sheet <slug> | lint <slug> | notes <slug> | resolve <slug> <noteId> "<reply>" | render <slug> | templates | tracks.`,
+    'After changing a template or project, check your work with `phloem frame` or `phloem sheet` and read the PNG it prints.',
     'The app reloads the preview by itself when files change. Do not render the final video unless asked. Never delete projects or media.',
     scope !== '_global' ? `Current project: ${scope} (projects/${scope}/project.json). Owner comments pinned to times are in its "notes".` : 'No project is open.',
     'Reply in the language the owner writes in. Be brief.',
@@ -53,7 +53,7 @@ export async function chat(scope: string, message: string, port: number, emit: (
     '-p', message,
     '--output-format', 'stream-json', '--verbose', '--include-partial-messages',
     '--permission-mode', 'acceptEdits',
-    '--allowedTools', 'Read', 'Edit', 'Write', 'Glob', 'Grep', 'Bash(takt *)', 'Bash(ls *)',
+    '--allowedTools', 'Read', 'Edit', 'Write', 'Glob', 'Grep', 'Bash(phloem *)', 'Bash(ls *)',
     '--add-dir', REPO,
     '--append-system-prompt', systemPrompt(scope, port, cfg.claude.extraPrompt),
   ];
@@ -62,7 +62,7 @@ export async function chat(scope: string, message: string, port: number, emit: (
 
   const child = spawn('claude', args, {
     cwd: dataDir(),
-    env: { ...process.env, PATH: `${path.join(REPO, 'bin')}:${process.env.PATH}`, TAKT_DATA: dataDir(), TAKT_URL: `http://localhost:${port}` },
+    env: { ...process.env, PATH: `${path.join(REPO, 'bin')}:${process.env.PATH}`, PHLOEM_DATA: dataDir(), PHLOEM_URL: `http://localhost:${port}` },
     stdio: ['ignore', 'pipe', 'pipe'],
   });
   running.set(scope, child);

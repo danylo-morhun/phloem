@@ -1,5 +1,5 @@
 // Browser runtime for one template. Same code drives the editor preview and the frame renderer.
-// window.takt = { ready, seek(t), measure(), setProject(p), info }
+// window.phloem = { ready, seek(t), measure(), setProject(p), info }
 import * as helpers from '/runtime/helpers.js';
 
 const root = document.getElementById('stage');
@@ -18,7 +18,7 @@ async function json(url) {
 function showError(e) {
   errBox.style.display = 'block';
   errBox.textContent = String(e && e.stack || e);
-  window.parent?.postMessage({ type: 'takt:error', message: String(e && e.message || e) }, '*');
+  window.parent?.postMessage({ type: 'phloem:error', message: String(e && e.message || e) }, '*');
 }
 
 async function loadTemplate(id, bust) {
@@ -55,7 +55,7 @@ async function mount() {
     mountedKey = key;
     await settle();
   }
-  window.takt.info = { duration: tl.duration, scenes: tl.scenes, beats: ctx.beats, period: tl.period };
+  window.phloem.info = { duration: tl.duration, scenes: tl.scenes, beats: ctx.beats, period: tl.period };
   render(lastT);
 }
 
@@ -76,7 +76,7 @@ async function start() {
   await mount();
 }
 
-window.takt = {
+window.phloem = {
   info: null,
   ready: null,
   seek(t) { render(t); },
@@ -107,19 +107,19 @@ function opacityChain(el) {
   return o;
 }
 
-window.takt.ready = start().then(() => true, (e) => { showError(e); return false; });
+window.phloem.ready = start().then(() => true, (e) => { showError(e); return false; });
 
 // Editor bridge
 window.addEventListener('message', async (ev) => {
   const m = ev.data || {};
-  if (m.type === 'takt:seek') window.takt.seek(m.t);
-  if (m.type === 'takt:project') { try { await window.takt.setProject(m.project, m.opts || {}); } catch (e) { showError(e); } }
-  if (m.type === 'takt:measure') {
+  if (m.type === 'phloem:seek') window.phloem.seek(m.t);
+  if (m.type === 'phloem:project') { try { await window.phloem.setProject(m.project, m.opts || {}); } catch (e) { showError(e); } }
+  if (m.type === 'phloem:measure') {
     const res = [];
-    for (const t of m.times) { window.takt.seek(t); res.push(...window.takt.measure()); }
-    window.takt.seek(m.restore ?? 0);
-    ev.source.postMessage({ type: 'takt:measured', id: m.id, measures: res }, '*');
+    for (const t of m.times) { window.phloem.seek(t); res.push(...window.phloem.measure()); }
+    window.phloem.seek(m.restore ?? 0);
+    ev.source.postMessage({ type: 'phloem:measured', id: m.id, measures: res }, '*');
   }
-  if (m.type === 'takt:info') ev.source.postMessage({ type: 'takt:info', info: window.takt.info }, '*');
+  if (m.type === 'phloem:info') ev.source.postMessage({ type: 'phloem:info', info: window.phloem.info }, '*');
 });
-window.takt.ready.then((ok) => window.parent?.postMessage({ type: 'takt:ready', ok, info: window.takt.info }, '*'));
+window.phloem.ready.then((ok) => window.parent?.postMessage({ type: 'phloem:ready', ok, info: window.phloem.info }, '*'));

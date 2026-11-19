@@ -8,16 +8,16 @@ import { DEFAULT_CONFIG } from '../core/project.ts';
 
 export const REPO = path.resolve(import.meta.dirname, '../..');
 
-/** TAKT_DATA, else "dataDir" in ~/.config/takt.json, else ~/Takt. */
+/** PHLOEM_DATA, else "dataDir" in ~/.config/phloem.json, else ~/Phloem. */
 export function dataDir(): string {
-  if (process.env.TAKT_DATA) return path.resolve(process.env.TAKT_DATA);
+  if (process.env.PHLOEM_DATA) return path.resolve(process.env.PHLOEM_DATA);
   const home = process.env.HOME || '.';
-  try { return path.resolve(JSON.parse(readFileSync(path.join(home, '.config', 'takt.json'), 'utf8')).dataDir); }
-  catch { return path.join(home, 'Takt'); }
+  try { return path.resolve(JSON.parse(readFileSync(path.join(home, '.config', 'phloem.json'), 'utf8')).dataDir); }
+  catch { return path.join(home, 'Phloem'); }
 }
 
 export const P = {
-  config: () => path.join(dataDir(), 'takt.config.json'),
+  config: () => path.join(dataDir(), 'phloem.config.json'),
   projects: () => path.join(dataDir(), 'projects'),
   project: (slug: string) => path.join(dataDir(), 'projects', safe(slug)),
   templates: () => path.join(dataDir(), 'templates'),

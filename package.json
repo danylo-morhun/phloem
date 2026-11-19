@@ -1,20 +1,20 @@
 {
-  "name": "takt",
+  "name": "phloem",
   "version": "0.1.0",
   "description": "Local studio for beat-synced vertical videos: HTML templates, beat detection, frame-exact render, Claude in the loop.",
   "type": "module",
   "license": "MIT",
   "private": true,
   "bin": {
-    "takt": "bin/takt"
+    "phloem": "bin/phloem"
   },
   "engines": {
     "node": ">=24"
   },
   "scripts": {
-    "dev": "node --watch src/cli/takt.ts serve --dev & vite --config ui/vite.config.ts",
+    "dev": "node --watch src/cli/phloem.ts serve --dev & vite --config ui/vite.config.ts",
     "build": "vite build --config ui/vite.config.ts",
-    "start": "node src/cli/takt.ts serve",
+    "start": "node src/cli/phloem.ts serve",
     "typecheck": "tsc --noEmit -p tsconfig.json && tsc --noEmit -p ui/tsconfig.json",
     "test": "node --test test/*.test.ts"
   },

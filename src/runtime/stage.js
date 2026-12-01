@@ -23,12 +23,12 @@ function showError(e) {
 
 async function loadTemplate(id, bust) {
   mod = await import(`/templates/${id}/template.js?v=${bust}`);
-  for (const href of mod.meta.fonts || []) {
-    if (!document.querySelector(`link[href="${href}"]`)) {
-      const l = document.createElement('link');
-      l.rel = 'stylesheet'; l.href = href; document.head.appendChild(l);
-    }
-  }
+  await Promise.all((mod.meta.fonts || []).filter((href) => !document.querySelector(`link[href="${href}"]`)).map((href) => new Promise((ok) => {
+    const l = document.createElement('link');
+    l.rel = 'stylesheet'; l.href = href; l.onload = l.onerror = ok; document.head.appendChild(l);
+  })));
+  // a font loads only when text uses it, so the first frames would use a fallback: load every face now
+  await Promise.all([...document.fonts].map((f) => f.load().catch(() => null)));
 }
 
 function buildCtx(p, tl) {

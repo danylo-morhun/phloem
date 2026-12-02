@@ -7,6 +7,7 @@ import * as store from '../server/store.ts';
 import { P, dataDir } from '../server/store.ts';
 import { closeBrowser, measure, renderFrame, renderSheet, renderVideo } from '../server/render.ts';
 import { importTrack } from '../server/tracks.ts';
+import { breakdown } from '../server/breakdown.ts';
 import { newProject, setPath, slugify } from '../core/project.ts';
 import { lint } from '../core/lint.ts';
 import { projectTimeline } from '../core/timeline.ts';
@@ -103,6 +104,10 @@ const commands: Record<string, () => Promise<unknown>> = {
     const t = await importTrack(path.resolve(file), flag('name'));
     return { id: t.id, name: t.name, bpm: t.bpm, beats: t.beats.length, drops: t.drops };
   },
+  async breakdown() {
+    const file = need(0, 'file'), threshold = flag('threshold'), every = flag('every');
+    return breakdown(path.resolve(file), { name: flag('name'), threshold: threshold ? Number(threshold) : undefined, every: every ? Number(every) : undefined });
+  },
   async help() {
     return `phloem <command>
 
@@ -119,6 +124,8 @@ const commands: Record<string, () => Promise<unknown>> = {
   resolve <slug> <id> [reply]   mark a comment done
   render <slug>                 final files (silent mp4, preview with track, cover)
   track-import <file> [--name]  add a track and detect beats
+  breakdown <video> [--name n --threshold 0.2 --every 0.5]
+                                reference → refs/<id>/: motion.md, timeline.json, style.json, frames, sheet
 
 data: ${dataDir()}`;
   },

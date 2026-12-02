@@ -5,6 +5,7 @@ import { relativeBeats, resolveTimeline, snapToBeat } from '../src/core/timeline
 import { lint, DEFAULT_RULES } from '../src/core/lint.ts';
 import { fileName, fillTemplate, newProject, resolveSlots, setPath, slugify } from '../src/core/project.ts';
 import type { TemplateMeta } from '../src/core/types.ts';
+import { alignToBeats, palette, parseSceneScores, pickCuts, stagesFromCuts } from '../src/core/breakdown.ts';
 
 const meta: TemplateMeta = {
   id: 'drop', name: 'Drop',
@@ -71,4 +72,21 @@ test('tempo scale', async () => {
   const t = { bpm: 60, beats: [0, 1, 2], bars: [0] };
   assert.deepEqual(scaleTempo(t, 2).beats, [0, 0.5, 1, 1.5, 2]);
   assert.deepEqual(scaleTempo(t, 0.5).beats, [0, 2]);
+});
+
+test('breakdown: scene scores → cuts → stages on beats', () => {
+  const text = 'frame:0 pts:0 pts_time:0\nlavfi.scene_score=0.000000\nframe:1 pts:1 pts_time:1.0\nlavfi.scene_score=0.6\nframe:2 pts:2 pts_time:1.1\nlavfi.scene_score=0.3\nframe:2 pts:2 pts_time:2.4\nlavfi.scene_score=0.01\nframe:3 pts:3 pts_time:2.5\nlavfi.scene_score=0.25\n';
+  const scores = parseSceneScores(text);
+  assert.deepEqual(scores, [[0, 0], [1, 0.6], [1.1, 0.3], [2.4, 0.01], [2.5, 0.25]]);
+  const cuts = pickCuts(scores, 0.2, 0.4);
+  assert.deepEqual(cuts.map((c) => c.t), [1, 2.5]);
+  const stages = alignToBeats(stagesFromCuts(cuts, 4), [0, 0.98, 2]);
+  assert.deepEqual(stages.map((s) => [s.id, s.start, s.end]), [['S1', 0, 1], ['S2', 1, 2.5], ['S3', 2.5, 4]]);
+  assert.deepEqual(stages[1].beat, { index: 1, offsetMs: 20 });
+});
+
+test('breakdown: palette finds the two colours and their shares', () => {
+  const px = new Uint8Array(300);
+  for (let i = 0; i < 100; i++) px.set(i < 75 ? [245, 232, 154] : [31, 77, 58], i * 3);
+  assert.deepEqual(palette(px), [{ hex: '#f5e89a', share: 0.75 }, { hex: '#1f4d3a', share: 0.25 }]);
 });

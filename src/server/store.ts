@@ -25,6 +25,7 @@ export const P = {
   tracks: () => path.join(dataDir(), 'tracks'),
   track: (id: string) => path.join(dataDir(), 'tracks', safe(id)),
   assets: () => path.join(dataDir(), 'assets'),
+  ref: (id: string) => path.join(dataDir(), 'refs', safe(id)),
 };
 
 /** Reject path tricks in ids coming from URLs. */

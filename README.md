@@ -61,6 +61,7 @@ pinned to a time in the video. it uses the `phloem` command for everything and r
 | `phloem render <slug>`                       | the final files                                      |
 | `phloem notes <slug>`, `phloem resolve <slug> <id> [reply]` | comments                              |
 | `phloem track-import <file> [--name]`        | adds a track and finds its beats                     |
+| `phloem breakdown <video> [--name]`          | splits a reference video into stages: motion.md, timing, palette, frames |
 
 ## data folder
 
@@ -72,6 +73,7 @@ phloem.config.json
 templates/<id>/template.js
 projects/<slug>/project.json, renders/
 tracks/<id>/audio.m4a, track.json
+refs/<id>/motion.md, timeline.json, style.json, frames/, sheet.png
 assets/**                  images, with an optional <file>.json: name, brand, tags, source
 ```
 

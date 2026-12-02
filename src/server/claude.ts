@@ -36,7 +36,7 @@ function systemPrompt(scope: string, port: number, extra?: string) {
     'You are working inside Phloem, a local studio for beat-synced vertical videos (1080x1920).',
     `The working directory is the Phloem data folder. Layout: projects/<slug>/project.json, templates/<id>/template.js, tracks/<id>/track.json, assets/** (images, with optional <file>.json info: name, brand, tags).`,
     `Template contract and helpers: read ${path.join(REPO, 'TEMPLATES.md')} before writing or changing a template.`,
-    `CLI (on PATH as \`phloem\`, the app server runs at http://localhost:${port}): phloem list | show <slug> | new <template> <slug> | set <slug> <path> <json> | frame <slug> <t> | sheet <slug> | lint <slug> | notes <slug> | resolve <slug> <noteId> "<reply>" | render <slug> | templates | tracks.`,
+    `CLI (on PATH as \`phloem\`, the app server runs at http://127.0.0.1:${port}): phloem list | show <slug> | new <template> <slug> | set <slug> <path> <json> | frame <slug> <t> | sheet <slug> | lint <slug> | notes <slug> | resolve <slug> <noteId> "<reply>" | render <slug> | templates | tracks.`,
     'After changing a template or project, check your work with `phloem frame` or `phloem sheet` and read the PNG it prints.',
     'The app reloads the preview by itself when files change. Do not render the final video unless asked. Never delete projects or media.',
     scope !== '_global' ? `Current project: ${scope} (projects/${scope}/project.json). Owner comments pinned to times are in its "notes".` : 'No project is open.',
@@ -62,7 +62,7 @@ export async function chat(scope: string, message: string, port: number, emit: (
 
   const child = spawn('claude', args, {
     cwd: dataDir(),
-    env: { ...process.env, PATH: `${path.join(REPO, 'bin')}:${process.env.PATH}`, PHLOEM_DATA: dataDir(), PHLOEM_URL: `http://localhost:${port}` },
+    env: { ...process.env, PATH: `${path.join(REPO, 'bin')}:${process.env.PATH}`, PHLOEM_DATA: dataDir(), PHLOEM_URL: `http://127.0.0.1:${port}` },
     stdio: ['ignore', 'pipe', 'pipe'],
   });
   running.set(scope, child);

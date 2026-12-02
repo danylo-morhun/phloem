@@ -112,6 +112,9 @@ phloem init
 phloem serve
 ```
 
+the server listens on `127.0.0.1` only, because the app has no login. for access from another computer,
+put it behind a tunnel or proxy with its own auth, or set `PHLOEM_HOST`.
+
 `pnpm dev` runs the server with reload and Vite at `http://localhost:5317`. `pnpm test` runs the tests
 of the core, `pnpm typecheck` checks types.
 

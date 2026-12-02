@@ -27,7 +27,7 @@ const listeners = new Set<(ev: unknown) => void>();
 const broadcast = (ev: unknown) => { for (const l of listeners) l(ev); };
 
 export function createApp(port: number) {
-  const base = `http://localhost:${port}`;
+  const base = `http://127.0.0.1:${port}`;
   const app = new Hono();
 
   app.onError((err, c) => c.json({ error: err.message }, 400));

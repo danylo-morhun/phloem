@@ -5,6 +5,8 @@ import { Icon } from './Icon.tsx';
 
 const CHANNELS = ['tiktok', 'instagram', 'facebook'];
 
+const isLocal = ['localhost', '127.0.0.1'].includes(location.hostname);
+
 export function RenderPanel({ project, app, job }: { project: Project; app: AppState; job?: Job }) {
   const [files, setFiles] = useState<{ name: string; mtime: number }[]>([]);
   const [err, setErr] = useState('');
@@ -39,7 +41,7 @@ export function RenderPanel({ project, app, job }: { project: Project; app: AppS
           <span className="muted">{f.name === silent ? 'upload this' : f.name === preview ? 'preview only' : ''}</span>
         </a>
       ))}
-      {files.length > 0 && <button className="btn" onClick={() => api.reveal(project.slug)}><Icon name="folder" /> Show in Finder</button>}
+      {files.length > 0 && isLocal && <button className="btn" onClick={() => api.reveal(project.slug)}><Icon name="folder" /> Show in Finder</button>}
       {app.config.calendar && has(silent) && <CalendarForm project={project} />}
     </div>
   );

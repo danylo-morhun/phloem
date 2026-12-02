@@ -12,17 +12,19 @@ import { lint } from '../core/lint.ts';
 import { projectTimeline } from '../core/timeline.ts';
 
 const PORT = Number(process.env.PHLOEM_PORT || 4317);
+// localhost only: the app has no login. Remote access goes through a tunnel with its own auth.
+const HOST = process.env.PHLOEM_HOST || '127.0.0.1';
 const [cmd = 'help', ...args] = process.argv.slice(2);
 const flag = (name: string) => { const i = args.indexOf('--' + name); return i >= 0 ? args.splice(i, 2)[1] : undefined; };
 const out = (x: unknown) => console.log(typeof x === 'string' ? x : JSON.stringify(x, null, 2));
 
 /** URL of a running Phloem server; starts one in this process if none answers. */
 async function server(): Promise<string> {
-  const url = process.env.PHLOEM_URL || `http://localhost:${PORT}`;
+  const url = process.env.PHLOEM_URL || `http://127.0.0.1:${PORT}`;
   if (await fetch(url + '/api/state').then((r) => r.ok, () => false)) return url;
   const port = await freePort();
-  serve({ fetch: createApp(port).fetch, port });
-  return `http://localhost:${port}`;
+  serve({ fetch: createApp(port).fetch, port, hostname: HOST });
+  return `http://127.0.0.1:${port}`;
 }
 
 function freePort(): Promise<number> {
@@ -36,7 +38,7 @@ const commands: Record<string, () => Promise<unknown>> = {
   async serve() {
     await store.init();
     const app = createApp(PORT);
-    serve({ fetch: app.fetch, port: PORT });
+    serve({ fetch: app.fetch, port: PORT, hostname: HOST });
     console.log(`Phloem on http://localhost:${PORT}  ·  data: ${dataDir()}`);
     return new Promise(() => {});
   },

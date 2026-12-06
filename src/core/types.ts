@@ -1,4 +1,5 @@
 // Shared data shapes. Everything here is plain JSON on disk.
+import type { CalendarFields } from './library.ts';
 
 export type Status = 'draft' | 'review' | 'approved' | 'rejected' | 'scheduled' | 'published';
 export const STATUSES: Status[] = ['draft', 'review', 'approved', 'rejected', 'scheduled', 'published'];
@@ -89,6 +90,11 @@ export interface Config {
     buildCommand?: string;                // run after writing, may use {date}
   };
   claude: { model?: string; extraPrompt?: string };
+  library?: {
+    roots: { label: string; path: string }[];   // folders to scan for videos; default: exportDir, else the projects folder
+    calendarBase?: string;                     // folder that relative file paths in the calendar start from
+    calendarFields?: Partial<CalendarFields>;
+  };
 }
 
 export interface LintRules {

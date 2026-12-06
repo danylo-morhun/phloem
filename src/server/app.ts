@@ -20,6 +20,7 @@ import { renderVideo, renderFrame, renderSheet } from './render.ts';
 import { importTrack, analyzeTrack } from './tracks.ts';
 import { chat, getChat, resetChat, stopChat, type ChatEvent } from './claude.ts';
 import { run } from './media.ts';
+import { libraryFile, reveal as revealLibraryFile, scanLibrary, thumbnail } from './library.ts';
 
 type Job = { id: string; slug: string; done: number; total: number; stage: string; result?: unknown; error?: string };
 const jobs = new Map<string, Job>();
@@ -207,6 +208,12 @@ export function createApp(port: number) {
   });
   app.get('/assets/*', (c) => sendFile(c, store.assetPath(decodeURIComponent(c.req.path.slice('/assets/'.length)))));
 
+  // ---------- library
+  app.get('/api/library', async (c) => c.json(await scanLibrary()));
+  app.post('/api/library/:id/:n/reveal', (c) => { revealLibraryFile(c.req.param('id'), +c.req.param('n')); return c.json({ ok: true }); });
+  app.get('/media/library/:id/:n/thumb', async (c) => sendFile(c, await thumbnail(c.req.param('id'), +c.req.param('n'))));
+  app.get('/media/library/:id/:n/:name', (c) => sendFile(c, libraryFile(c.req.param('id'), +c.req.param('n'))));
+
   // ---------- Claude
   app.get('/api/claude/:scope', async (c) => c.json(await getChat(scopeOf(c))));
   app.post('/api/claude/:scope/reset', async (c) => { await resetChat(scopeOf(c)); return c.json({ ok: true }); });
@@ -284,7 +291,7 @@ const scopeOf = (c: Context) => (c.req.param('scope') === '_global' ? '_global' 
 const TYPES: Record<string, string> = {
   '.html': 'text/html; charset=utf-8', '.js': 'text/javascript; charset=utf-8', '.css': 'text/css', '.json': 'application/json',
   '.png': 'image/png', '.jpg': 'image/jpeg', '.jpeg': 'image/jpeg', '.webp': 'image/webp', '.gif': 'image/gif', '.svg': 'image/svg+xml',
-  '.mp4': 'video/mp4', '.m4a': 'audio/mp4', '.mp3': 'audio/mpeg', '.wav': 'audio/wav', '.woff2': 'font/woff2',
+  '.mp4': 'video/mp4', '.mov': 'video/quicktime', '.m4v': 'video/mp4', '.webm': 'video/webm', '.m4a': 'audio/mp4', '.mp3': 'audio/mpeg', '.wav': 'audio/wav', '.woff2': 'font/woff2',
 };
 
 /** Static file with Range support (needed for audio/video seeking). */
@@ -311,7 +318,7 @@ function watchData() {
   const pending = new Set<string>();
   let timer: NodeJS.Timeout | null = null;
   watch(dataDir(), { recursive: true }, (_e, f) => {
-    if (!f || /(^|\/)(renders|\.git)(\/|$)|\.tmp$|claude\.json$|\.phloem-chat\.json$|\.DS_Store$/.test(f)) return;
+    if (!f || /(^|\/)(renders|\.git|\.cache)(\/|$)|\.tmp$|claude\.json$|\.phloem-chat\.json$|\.DS_Store$/.test(f)) return;
     pending.add(f.split(path.sep).join('/'));
     timer ??= setTimeout(() => { broadcast({ type: 'change', paths: [...pending] }); pending.clear(); timer = null; }, 150);
   });

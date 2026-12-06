@@ -3,6 +3,8 @@ import { useEffect, useRef } from 'react';
 import type { AssetMeta, LintItem, Measure, Project, TemplateMeta, Track } from '../../src/core/types.ts';
 
 export type { AssetMeta, LintItem, Measure, Project, TemplateMeta, Track };
+export type { LibraryFile, LibraryItem } from '../../src/core/library.ts';
+import type { LibraryItem } from '../../src/core/library.ts';
 export interface TrackSummary { id: string; name: string; bpm: number; duration: number }
 export interface AppState {
   dataDir: string;
@@ -48,6 +50,8 @@ export const api = {
   uploadAssets: (files: FileList | File[], folder: string) => { const f = new FormData(); for (const x of files) f.append('file', x); f.append('folder', folder); return req<string[]>('POST', '/api/assets', f); },
   saveAssetMeta: (path: string, meta: AssetMeta) => req('PUT', '/api/assets/meta', { path, meta }),
   cutout: (path: string) => req<{ path: string }>('POST', '/api/assets/cutout', { path }),
+  library: () => req<LibraryItem[]>('GET', '/api/library'),
+  revealLibraryFile: (id: string, n: number) => req('POST', `/api/library/${id}/${n}/reveal`),
   chat: (scope: string) => req<{ sessionId: string | null; turns: { role: 'user' | 'claude'; text: string; tools: string[] }[] }>('GET', `/api/claude/${scope}`),
   resetChat: (scope: string) => req('POST', `/api/claude/${scope}/reset`),
   stopChat: (scope: string) => req('DELETE', `/api/claude/${scope}`),
@@ -84,5 +88,8 @@ export async function streamPost(url: string, body: unknown, onEvent: (e: any) =
     }
   }
 }
+
+export const libraryUrl = (it: LibraryItem, n: number) => `/media/library/${it.id}/${n}/${encodeURIComponent(it.files[n].name)}`;
+export const libraryThumb = (it: LibraryItem) => (it.cover != null ? libraryUrl(it, it.cover) : `/media/library/${it.id}/${it.play}/thumb`);
 
 export const fmt = (t: number) => t.toFixed(2);

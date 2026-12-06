@@ -4,6 +4,7 @@ import { Gallery } from './pages/Gallery.tsx';
 import { Editor } from './pages/Editor.tsx';
 import { Tracks } from './pages/Tracks.tsx';
 import { Assets } from './pages/Assets.tsx';
+import { Library } from './pages/Library.tsx';
 import { Chat } from './components/Chat.tsx';
 import { Icon } from './components/Icon.tsx';
 
@@ -34,6 +35,7 @@ export function App() {
   const [, page, id] = route.split('/');
   const nav: [string, string, boolean][] = [
     ['#/', 'Gallery', page === '' || page === 'p'],
+    ['#/library', 'Library', page === 'library'],
     ['#/tracks', 'Tracks', page === 'tracks'],
     ['#/assets', 'Assets', page === 'assets'],
   ];
@@ -58,6 +60,7 @@ export function App() {
           {page === 'p' && id ? <Editor key={id} slug={decodeURIComponent(id)} app={state} job={jobs[decodeURIComponent(id)]} />
             : page === 'tracks' ? <Tracks app={state} selected={id} />
             : page === 'assets' ? <Assets />
+            : page === 'library' ? <Library app={state} />
             : <Gallery app={state} jobs={jobs} />}
         </div>
       )}

@@ -25,6 +25,7 @@ the preview frame for frame. everything runs on one machine, with no accounts an
 | :------ | :-------------------------------------------------------------------------------------------- |
 | gallery | every video and variant with its status: draft, review, approved, rejected, scheduled, published |
 | editor  | slots, live 9:16 preview with the safe zone, beat timeline, checks, comments, Claude, render  |
+| library | every finished video in the folders from `library.roots`: hover to play, open for the player, files, sound check and calendar posts with captions |
 | tracks  | waveform with beats and bars. shift the grid, halve or double the tempo, tap it, mark drops     |
 | assets  | the image library with name, brand, tags and source, and background removal                   |
 
@@ -70,6 +71,7 @@ projects, tracks and image info are plain JSON, so they diff well in git. media 
 
 ```
 phloem.config.json
+.cache/                    library probes and thumbnails, safe to delete
 templates/<id>/template.js
 projects/<slug>/project.json, renders/
 tracks/<id>/audio.m4a, track.json
@@ -97,7 +99,11 @@ assets/**                  images, with an optional <file>.json: name, brand, ta
     "entry": { "date": "{date}", "time": "{time}", "channels": "{channels}", "file": "{silent}", "caption": "{caption}" },
     "buildCommand": "make calendar"
   },
-  "claude": { "model": "", "extraPrompt": "" }
+  "claude": { "model": "", "extraPrompt": "" },
+  "library": {                                      // the library screen; default root: exportDir
+    "roots": [{ "label": "Ready", "path": "/path/to/videos" }],
+    "calendarBase": "/path/to"                      // where relative file paths in the calendar start
+  }
 }
 ```
 
